@@ -1,0 +1,33 @@
+package io.hhplus.tdd.point;
+
+import io.hhplus.tdd.point.dto.PointRequestDto;
+import org.springframework.stereotype.Service;
+
+@Service
+public class PointService {
+
+    private final PointRepository pointRepository;
+
+    public PointService(PointRepository repository) {
+        this.pointRepository = repository;
+    }
+
+
+    /*********************
+     * 포인트 충전
+     * ******************/
+    public UserPoint pointCharge(long userId, PointRequestDto requestDto) {
+
+        // 1. 유저 조회
+        UserPoint user = pointRepository.selectById(userId);
+
+        // 2. 충전 처리
+        UserPoint result = user.pointCharge(requestDto.amount());
+        
+        // 3. 충전 반영
+        pointRepository.save(userId, result.point());
+
+        return result;
+    }
+
+}

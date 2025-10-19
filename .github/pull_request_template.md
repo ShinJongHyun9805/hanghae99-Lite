@@ -1,6 +1,8 @@
 ### **커밋 설명**
 ---
 1. 프로젝트 import : init commit
+2. 포인트 충전 기능(red-green-refactor) 구현 : charge point
+
 
 ### **과제 셀프 피드백**
 
