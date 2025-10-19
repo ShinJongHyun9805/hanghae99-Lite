@@ -1,5 +1,6 @@
 package io.hhplus.tdd.point;
 
+import io.hhplus.tdd.database.PointHistoryTable;
 import io.hhplus.tdd.database.UserPointTable;
 import io.hhplus.tdd.point.dto.PointRequestDto;
 import org.junit.jupiter.api.Assertions;
@@ -135,6 +136,53 @@ class PointServiceTest {
         Assertions.assertEquals(spendResult.point(), point - spend);
         Assertions.assertEquals(spendResult.id(), userId);
 
+    }
+
+    @Test
+    void 포인트_조회_Unit() {
+
+        // --------------------------------------------------
+        // 포인트 충전
+        long userId = 1L;
+        long amount = 3000L;
+
+        // 유저 생성 + 포인트 충전
+        UserPoint user = new UserPoint(userId, amount, System.currentTimeMillis());
+
+        PointRepository repository = mock(PointRepository.class);
+        when(repository.selectById(userId)).thenReturn(user);
+
+        PointService service = new PointService(repository);
+
+        // 조회
+        UserPoint result = service.getPoint(userId);
+
+        Assertions.assertEquals(result.point(), amount);
+        verify(repository, times(1)).selectById(userId);
+    }
+
+    @Test
+    void 포인트_조회() {
+
+        // --------------------------------------------------
+        // 포인트 충전
+        long userId = 1L;
+        long amount = 3000L;
+
+        PointRequestDto requestDto = new PointRequestDto(amount);
+
+        UserPointTable tb = new UserPointTable();
+        PointRepositoryImpl pointRepository = new PointRepositoryImpl(tb);
+        PointService service = new PointService(pointRepository);
+
+        // 충전
+        UserPoint result = service.pointCharge(userId, requestDto);
+
+        // ----------------------------
+        // 포인트조회
+        UserPoint getPoint = service.getPoint(userId);
+
+        Assertions.assertEquals(result.point(), getPoint.point());
     }
 
 }

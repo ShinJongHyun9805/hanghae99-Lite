@@ -12,6 +12,13 @@ public class PointService {
         this.pointRepository = repository;
     }
 
+    /*********************
+     * 유저 포인트 조회
+     * ******************/
+    public UserPoint getPoint(long userId) {
+        // 1. 유저, 포인트 조회
+        return pointRepository.selectById(userId);
+    }
 
     /*********************
      * 포인트 충전
