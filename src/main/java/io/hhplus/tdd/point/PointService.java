@@ -3,6 +3,8 @@ package io.hhplus.tdd.point;
 import io.hhplus.tdd.point.dto.PointRequestDto;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class PointService {
 
@@ -20,6 +22,14 @@ public class PointService {
         return pointRepository.selectById(userId);
     }
 
+    /***********************
+     * 유저 포인트 내역 조회
+     * *********************/
+    public List<PointHistory> selectPointHistory(long userId) {
+        // 1. 유저 포인트 내역 조회
+        return pointRepository.selectHistory(userId);
+    }
+
     /*********************
      * 포인트 충전
      * ******************/
@@ -33,6 +43,9 @@ public class PointService {
         
         // 3. 충전 반영
         pointRepository.save(userId, result.point());
+
+        // 4. 내역 적재
+        pointRepository.insertHistory(userId, requestDto.amount(), TransactionType.CHARGE);
 
         return result;
     }
@@ -51,7 +64,9 @@ public class PointService {
         // 3. 사용 반영
         pointRepository.save(userId, result.point());
 
+        // 4. 내역 적재
+        pointRepository.insertHistory(userId, requestDto.amount(), TransactionType.USE);
+
         return result;
     }
-
 }
