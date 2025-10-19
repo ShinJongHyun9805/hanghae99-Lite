@@ -30,4 +30,21 @@ public class PointService {
         return result;
     }
 
+    /*********************
+     * 포인트 사용
+     * ******************/
+    public UserPoint pointSpend(long userId, PointRequestDto requestDto) {
+
+        // 1. 유저 조회
+        UserPoint user = pointRepository.selectById(userId);
+
+        // 2. 포인트 사용
+        UserPoint result = user.pointSpend(requestDto.amount());
+
+        // 3. 사용 반영
+        pointRepository.save(userId, result.point());
+
+        return result;
+    }
+
 }

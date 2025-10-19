@@ -54,4 +54,87 @@ class PointServiceTest {
         Assertions.assertEquals(result.point(), amount);
     }
 
+    @Test
+    void 포인트_사용_UNIT() {
+
+        // --------------------------------------------------
+        // 포인트 충전
+        long userId = 1L;
+        long amount = 3000L;
+
+        // 유저 생성 + 포인트 충전
+        UserPoint user = new UserPoint(userId, amount, System.currentTimeMillis());
+
+        //---------------------------------------------------
+        // 포인트 사용
+        long spend = 1000L;
+        PointRequestDto requestDto = new PointRequestDto(spend);
+
+        PointRepository repository = mock(PointRepository.class);
+        when(repository.selectById(userId)).thenReturn(user);
+        when(repository.save(userId, spend)).thenReturn(new UserPoint(userId, amount - spend, System.currentTimeMillis()));
+
+        PointService service = new PointService(repository);
+        UserPoint result = service.pointSpend(userId, requestDto);
+
+        Assertions.assertEquals(result.point(), amount - spend);
+        verify(repository, times(1)).selectById(userId);
+        verify(repository, times(1)).save(userId, amount - spend);
+    }
+
+    @Test
+    void 포인트_사용_잔고부족() {
+
+        // ------------------------------------
+        // 포인트 충전
+        long userId = 1L;
+        long amount = 1000L;
+        PointRequestDto requestDto = new PointRequestDto(amount);
+
+        UserPointTable tb = new UserPointTable();
+        PointRepositoryImpl pointRepository = new PointRepositoryImpl(tb);
+        PointService service = new PointService(pointRepository);
+
+        // 충전
+        UserPoint result = service.pointCharge(userId, requestDto);
+
+        // -------------------------------------
+        // 포인트 사용
+        long spend = 10000L;
+        PointRequestDto spendRequestDto = new PointRequestDto(spend);
+
+        IllegalArgumentException exception = Assertions.assertThrows(IllegalArgumentException.class, () -> {
+            service.pointSpend(result.id(), spendRequestDto);
+        });
+
+        Assertions.assertEquals(exception.getMessage(), "잔고가 부족합니다.");
+    }
+
+    @Test
+    void 포인트_사용() {
+        // ------------------------------------
+        // 포인트 충전
+        long userId = 1L;
+        long point = 10000L;
+        PointRequestDto requestDto = new PointRequestDto(point);
+
+        UserPointTable tb = new UserPointTable();
+        PointRepositoryImpl pointRepository = new PointRepositoryImpl(tb);
+        PointService service = new PointService(pointRepository);
+
+        // 충전
+        UserPoint result = service.pointCharge(userId, requestDto);
+
+        // -------------------------------------
+        // 포인트 사용
+        long spend = 1000L;
+        PointRequestDto spendRequestDto = new PointRequestDto(spend);
+
+        UserPoint spendResult = service.pointSpend(result.id(), spendRequestDto);
+
+        Assertions.assertEquals(spendResult.point(), point - spend);
+        Assertions.assertEquals(spendResult.id(), userId);
+
+    }
+
 }
